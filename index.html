@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        @font-face {
+            font-family: "lale";
+            src: url("Lalezar-Regular.ttf");
+        }
+        body{
+            font-family: "lale";
+        }
+        .container{
+            width: 35%;
+            height: auto;
+            padding: 20px;
+            margin: auto;
+            margin-top: 10%;
+            background-color: rgb(242, 235, 237);
+            border-radius: 10px 10px 55px 10px;
+        }
+        .input{
+            display: inline-block;
+        }
+        input{
+            height: 30px;
+            padding: 5px;
+            width: 80px;
+            margin: 7px;
+            border: 0px;
+            border-radius: 5px;
+            background-color: rgb(255, 255, 255);
+        }
+        .butt{
+            transition: 0.2s;
+            background-color: rgb(144, 63, 221);
+            padding: 7px 10px 7px 10px;
+            max-height: 30px;
+            border-radius: 50%;
+            border: 0px;
+            font-size: xx-large;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .butt:hover{
+            cursor: pointer;
+        }
+        .butt:active{
+            background-color: rgb(18, 3, 32);
+            scale: 0.8;
+        }
+        label{
+            margin-left: 7px;
+        }
+        .the-line{
+            width: 100%;
+            height: 2px;
+            background-color: black;
+            vertical-align: middle;
+            flex: 1;
+            min-width: 340px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: inline-block;">
+            <div class="input">
+                <label>Day</label>
+                <br>
+                <input type="text" placeholder="DD"  id="Day">
+            </div>
+
+            <div class="input">
+                <label>Month</label>
+                <br>
+                <input type="text" placeholder="MM"  id="month">
+            </div>
+
+            <div class="input">
+                <label>Year</label>
+                <br>
+                <input type="text" placeholder="YYYY" id="year">
+            </div>
+            <section style="margin-top: 35px; display: flex; align-items: center; vertical-align: middle;">
+            <section class="the-line"></section> <i onclick="input_to_date()" class="fas fa-arrow-down fa butt"></i>
+            </section>
+         
+<footer style="display: flex; flex-direction: column;">
+
+    <!-- خط اول -->
+    <div style="display: flex; align-items: center;">
+        <div style="width: 33px; height: 15px; background-color: rgb(135, 69, 198); margin: 10px;"></div>
+        <div style="width: 33px; height: 15px; background-color: rgb(135, 69, 198); margin: 10px;"></div>
+        <p style="margin: 10px; font-size: 55px; font-weight: bold;" id="y">Years</p>
+    </div>
+
+    <!-- خط دوم -->
+    <div style="display: flex; align-items: center;">
+        <div style="width: 33px; height: 15px; background-color: rgb(135, 69, 198); margin: 10px;"></div>
+        <div style="width: 33px; height: 15px; background-color: rgb(135, 69, 198); margin: 10px;"></div>
+        <p style="margin: 10px;  font-size: 55px; font-weight: bold;" id="m">Month</p>
+    </div>
+
+    <!-- خط سوم -->
+    <div style="display: flex; align-items: center;">
+        <div style="width: 33px; height: 15px; background-color: rgb(135, 69, 198); margin: 10px;"></div>
+        <div style="width: 33px; height: 15px; background-color: rgb(135, 69, 198); margin: 10px;"></div>
+        <p style="margin: 10px;  font-size: 55px; font-weight: bold;" id="d">Days</p>
+    </div>
+
+</footer>
+
+
+        </div>
+    </div>
+
+    <script>
+        function input_to_date() {
+    let year = parseInt(document.getElementById("year").value);
+    let month = parseInt(document.getElementById("month").value);
+    let day = parseInt(document.getElementById("Day").value);
+
+    // --- اعتبارسنجی ماه ---
+    if (isNaN(month) || month < 1 || month > 12) {
+        document.getElementById("m").innerHTML = "month is not valid";
+    } else {
+        month = 12 - month;
+        document.getElementById("m").innerHTML = "month : " + month;
+    }
+
+    // --- تعداد روزهای هر ماه ---
+    let daysInMonth = [31, (isLeapYear(year) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    // --- اعتبارسنجی روز ---
+    if (isNaN(day) || day < 1 || month < 1 || month > 12 || day > daysInMonth[month - 1]) {
+        document.getElementById("d").innerHTML = "day is not valid";
+    } else {
+        day = 31 - day;
+        document.getElementById("d").innerHTML = "day : " + day;
+    }
+
+    // --- اعتبارسنجی سال ---
+    if (isNaN(year) || year > 2025) {
+        document.getElementById("y").innerHTML = "year is not valid";
+    } else {
+        year = 2025 - year
+        document.getElementById("y").innerHTML = "year : " + year;
+    }
+}
+
+// تابع کمکی برای تشخیص سال کبیسه
+function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+}
+
+    </script>
+</body>
+</html>
