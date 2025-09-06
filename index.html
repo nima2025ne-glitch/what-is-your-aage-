@@ -75,7 +75,9 @@
         width: 30%;
         margin: 0 0.5%;
     }
-
+    .butt{
+        margin-right: 50px;
+    }
     input {
         height: 40px;
         font-size: 1rem;
@@ -151,44 +153,95 @@
     </div>
 
     <script>
-        function input_to_date() {
-    let year = parseInt(document.getElementById("year").value);
-    let month = parseInt(document.getElementById("month").value);
-    let day = parseInt(document.getElementById("Day").value);
+function input_to_date() {
+  const yEl = document.getElementById("y");
+  const mEl = document.getElementById("m");
+  const dEl = document.getElementById("d");
 
-    // --- اعتبارسنجی ماه ---
-    if (isNaN(month) || month < 1 || month > 12) {
-        document.getElementById("m").innerHTML = "month is not valid";
-    } else {
-        month = 12 - month;
-        document.getElementById("m").innerHTML = "month : " + month;
-    }
+  const year  = parseInt(document.getElementById("year").value);
+  const month = parseInt(document.getElementById("month").value);
+  const day   = parseInt((document.getElementById("day") || document.getElementById("Day")).value);
 
-    // --- تعداد روزهای هر ماه ---
-    let daysInMonth = [31, (isLeapYear(year) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  // اعتبارسنجی تاریخ تولد (شمسی)
+  if (isNaN(year) || isNaN(month) || isNaN(day) || month < 1 || month > 12) {
+    yEl.innerHTML = "year is not valid";
+    mEl.innerHTML = "month is not valid";
+    dEl.innerHTML = "day is not valid";
+    return;
+  }
+  const dimBirth = daysInJMonth(year, month);
+  if (day < 1 || day > dimBirth) {
+    dEl.innerHTML = "day is not valid";
+    return;
+  }
 
-    // --- اعتبارسنجی روز ---
-    if (isNaN(day) || day < 1 || month < 1 || month > 12 || day > daysInMonth[month - 1]) {
-        document.getElementById("d").innerHTML = "day is not valid";
-    } else {
-        day = 31 - day;
-        document.getElementById("d").innerHTML = "day : " + day;
-    }
+  // امروزِ شمسی با Intl (اعداد لاتین تا راحت parse بشه)
+  const nowJ = getTodayJalali(); // {y,m,d}
 
-    // --- اعتبارسنجی سال ---
-    if (isNaN(year) || year > 1404) {
-        document.getElementById("y").innerHTML = "year is not valid";
-    } else {
-        year = 1404 - year
-        document.getElementById("y").innerHTML = "year : " + year;
-    }
+  // تولد در آینده؟ نامعتبر
+  if (
+    year > nowJ.y ||
+    (year === nowJ.y && month > nowJ.m) ||
+    (year === nowJ.y && month === nowJ.m && day > nowJ.d)
+  ) {
+    yEl.innerHTML = "birthdate is in the future";
+    mEl.innerHTML = "";
+    dEl.innerHTML = "";
+    return;
+  }
+
+  // محاسبه سن با borrow درست
+  let cY = nowJ.y, cM = nowJ.m, cD = nowJ.d;
+
+  // اگر روز فعلی از روز تولد کمتره: از ماه قبل قرض بگیر
+  if (cD < day) {
+    // از ماه قبلِ تاریخ فعلی قرض می‌گیریم
+    let borrowMonth = cM - 1;
+    let borrowYear  = cY;
+    if (borrowMonth === 0) { borrowMonth = 12; borrowYear = cY - 1; }
+    cD += daysInJMonth(borrowYear, borrowMonth);
+    cM -= 1;
+    if (cM === 0) { cM = 12; cY -= 1; }
+  }
+
+  // اگر ماه فعلی از ماه تولد کمتره: یک سال قرض بگیر
+  if (cM < month) {
+    cM += 12;
+    cY -= 1;
+  }
+
+  const ageY = cY - year;
+  const ageM = cM - month;
+  const ageD = cD - day;
+
+  yEl.innerHTML = "year : "  + ageY;
+  mEl.innerHTML = "month : " + ageM;
+  dEl.innerHTML = "day : "   + ageD;
 }
 
-// تابع کمکی برای تشخیص سال کبیسه
-function isLeapYear(year) {
-    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+// تعداد روزهای ماه شمسی
+function daysInJMonth(jy, jm) {
+  if (jm >= 1 && jm <= 6)  return 31;
+  if (jm >= 7 && jm <= 11) return 30;
+  // اسفند
+  return isJalaliLeap(jy) ? 30 : 29;
 }
 
-    </script>
+// کبیسه شمسی (چرخه ۳۳ ساله؛ برای اکثر سال‌ها کافی و سبک)
+function isJalaliLeap(jy) {
+  const mod = jy % 33;
+  return [1, 5, 9, 13, 17, 22, 26, 30].includes(mod);
+}
+
+// گرفتن تاریخ امروزِ شمسی از Intl
+function getTodayJalali() {
+  const fmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn', {
+    year: 'numeric', month: 'numeric', day: 'numeric'
+  });
+  const parts = fmt.formatToParts(new Date());
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  return { y: parseInt(map.year,10), m: parseInt(map.month,10), d: parseInt(map.day,10) };
+}
+</script>
 </body>
 </html>
