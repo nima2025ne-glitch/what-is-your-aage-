@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -64,25 +64,56 @@
             min-width: 340px;
             margin-bottom: 20px;
         }
+        /* 📱📱 Media Query برای موبایل‌های بسیار کوچک */
+@media (max-width: 480px) {
+    .container {
+        width: 95%;
+        padding: 10px;
+    }
+
+    .input {
+        width: 30%;
+        margin: 0 0.5%;
+    }
+
+    input {
+        height: 40px;
+        font-size: 1rem;
+    }
+
+    footer p {
+        font-size: 1.8rem;
+        margin: 0 5px;
+    }
+
+    footer div div {
+        width: 18px;
+        height: 8px;
+        margin: 0 5px;
+    }
+    .the-line{
+        max-width: 150px !important;
+    }
+}
     </style>
 </head>
 <body>
     <div class="container">
         <div style="display: inline-block;">
             <div class="input">
-                <label>Day</label>
+                <label>روز</label>
                 <br>
                 <input type="text" placeholder="DD"  id="Day">
             </div>
 
             <div class="input">
-                <label>Month</label>
+                <label>ماه</label>
                 <br>
                 <input type="text" placeholder="MM"  id="month">
             </div>
 
             <div class="input">
-                <label>Year</label>
+                <label>سال</label>
                 <br>
                 <input type="text" placeholder="YYYY" id="year">
             </div>
@@ -145,7 +176,7 @@
     }
 
     // --- اعتبارسنجی سال ---
-    if (isNaN(year) || year > 2025) {
+    if (isNaN(year) || year > 1404) {
         document.getElementById("y").innerHTML = "year is not valid";
     } else {
         year = 1404 - year
@@ -160,5 +191,4 @@ function isLeapYear(year) {
 
     </script>
 </body>
-
 </html>
